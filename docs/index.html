@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小Q工具箱 · 下载</title>
+<style>
+  :root { --bg:#f3f0e8; --card:#fffdf8; --ink:#1f2937; --muted:#6b7280; --accent:#2563eb; --accent-dark:#1d4ed8; --border:#e0d8c8; --gold:#b45309; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 20px 56px; }
+  header { display:flex; align-items:center; gap:16px; margin-bottom: 8px; }
+  header img { width: 72px; height: 72px; border-radius: 18px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: .5px; }
+  .sub { color: var(--muted); margin: 2px 0 0; font-size: 14px; }
+  .intro { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 22px; margin: 22px 0; }
+  .intro p { margin: 6px 0; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display:flex; flex-direction:column; }
+  .card h2 { margin: 0 0 4px; font-size: 20px; }
+  .tag { display:inline-block; font-size: 12px; color: var(--gold); background:#fdf2e3; border-radius: 999px; padding: 2px 10px; margin-bottom: 10px; width: fit-content; }
+  .desc { color: var(--muted); font-size: 14px; margin: 0 0 14px; flex: 1; }
+  .btn { display:block; text-align:center; background: var(--accent); color:#fff; text-decoration:none; font-weight: 700; padding: 11px 16px; border-radius: 10px; font-size: 15px; }
+  .btn:hover { background: var(--accent-dark); }
+  .links { margin-top: 12px; font-size: 13px; display:flex; gap: 14px; flex-wrap: wrap; }
+  .links a { color: var(--accent); text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+  .meta { margin-top: 12px; font-size: 12px; color: var(--muted); }
+  h3 { margin: 30px 0 8px; font-size: 18px; }
+  .tips { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 22px; font-size: 14px; }
+  .tips li { margin: 4px 0; }
+  code { background:#eef2ff; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+  footer { margin-top: 34px; text-align:center; color: var(--muted); font-size: 12.5px; }
+  footer a { color: var(--accent); text-decoration:none; }
+  .qr { margin-top: 26px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 22px; display:flex; gap: 18px; align-items:center; flex-wrap: wrap; }
+  .qr img { width: 140px; border-radius: 10px; border: 1px solid var(--border); }
+  .qr div { flex: 1; min-width: 220px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="images/logo.png" alt="小Q工具箱">
+    <div>
+      <h1>小Q工具箱</h1>
+      <p class="sub">本地离线 · 桌面效率工具合集</p>
+    </div>
+  </header>
+
+  <div class="intro">
+    <p><strong>小Q工具箱</strong>集成剪贴板历史、批量重命名、大文件查找、图片批处理、开发者工具 5 个常用工具，所有数据只保存在本机，不联网、不上传。</p>
+    <p><strong>JJ 象棋助手</strong>是配套的微信 JJ 象棋小程序本地辅助工具，内置 Pikafish 本地引擎分析。</p>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h2>小Q工具箱 v0.1.0</h2>
+      <span class="tag">macOS 12+ · Apple Silicon</span>
+      <p class="desc">剪贴板历史、批量重命名、大文件查找、图片批处理、开发者工具合集。安装包约 17 MB，已自带全部运行环境。</p>
+      <a class="btn" href="https://github.com/mqmq/q-toolbox/releases/download/v0.1.0/QToolbox-0.1.0-macos-arm64.dmg">下载 DMG 安装包</a>
+      <div class="links">
+        <a href="https://github.com/mqmq/q-toolbox/releases/download/v0.1.0/QToolbox-User-Guide-0.1.0.pdf">使用说明 PDF</a>
+        <a href="https://github.com/mqmq/q-toolbox/releases/download/v0.1.0/QToolbox-User-Guide-0.1.0.md">使用说明 Markdown</a>
+      </div>
+      <div class="meta">下载后打开 DMG，把「小Q工具箱.app」拖进“应用程序”。</div>
+    </div>
+
+    <div class="card">
+      <h2>JJ 象棋助手 v0.3.0</h2>
+      <span class="tag">macOS 13+ · Apple Silicon</span>
+      <p class="desc">本地协议探针 + 棋盘 + Pikafish 引擎分析，支持起手式选择和执黑自动翻转棋盘。安装包约 86 MB，离线分析。</p>
+      <a class="btn" href="https://github.com/mqmq/q-toolbox/releases/download/v0.1.0/JJXiangqi-0.3.0-macos-arm64.dmg">下载 DMG 安装包</a>
+      <div class="links">
+        <a href="https://github.com/mqmq/q-toolbox/releases/download/v0.1.0/JJXiangqi-User-Guide-0.3.0.pdf">使用说明 PDF</a>
+        <a href="https://github.com/mqmq/q-toolbox/releases/download/v0.1.0/JJXiangqi-User-Guide-0.3.0.md">使用说明 Markdown</a>
+      </div>
+      <div class="meta">下载后打开 DMG，把「JJ象棋助手.app」拖进“应用程序”。</div>
+    </div>
+  </div>
+
+  <h3>安装提示</h3>
+  <div class="tips">
+    <ul>
+      <li>当前仅提供 macOS Apple Silicon（M 系列）安装包；Intel Mac 和 Windows 版本需从源码自行构建。</li>
+      <li>安装包未做 Apple Developer ID 签名/公证。首次打开若提示“无法验证开发者”，请右键点击应用 → 选择“打开”；或在终端执行：<br><code>xattr -dr com.apple.quarantine "/Applications/小Q工具箱.app"</code></li>
+      <li>如打不开或下载遇到问题，可直接访问 <a href="https://github.com/mqmq/q-toolbox/releases">GitHub Releases</a>。</li>
+    </ul>
+  </div>
+
+  <div class="qr">
+    <img src="images/donate-alipay.jpg" alt="请作者喝杯咖啡">
+    <div>
+      <strong>请作者喝杯咖啡 ☕</strong><br>
+      如果这些工具帮到了你，欢迎用支付宝扫一扫支持作者，感谢你的支持！
+    </div>
+  </div>
+
+  <footer>
+    项目：<a href="https://github.com/mqmq/q-toolbox">q-toolbox</a> ·
+    <a href="https://github.com/mqmq/jj-xiangqi-assistant">jj-xiangqi-assistant</a> ·
+    <a href="https://github.com/mqmq/q-toolbox/releases">所有版本下载</a>
+  </footer>
+</div>
+</body>
+</html>
