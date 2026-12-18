@@ -18,8 +18,9 @@
 - [下载 DMG 安装包](https://github.com/mqmq/q-toolbox/releases/download/v0.1.0/QToolbox-0.1.0-macos-arm64.dmg)
 - [使用说明 PDF](https://github.com/mqmq/q-toolbox/releases/download/v0.1.0/QToolbox-User-Guide-0.1.0.pdf) · [使用说明 Markdown](https://github.com/mqmq/q-toolbox/releases/download/v0.1.0/QToolbox-User-Guide-0.1.0.md)
 
-**附带：JJ 象棋助手 v0.3.0（macOS 13+ / Apple Silicon）**
-- [下载 DMG 安装包](https://github.com/mqmq/jj-xiangqi-assistant/releases/download/v0.3.0/JJXiangqi-0.3.0-macos-arm64.dmg)
+**附带：JJ 象棋助手 v0.3.0（macOS 13+ / Windows 10+ x64）**
+- [macOS DMG 安装包](https://github.com/mqmq/jj-xiangqi-assistant/releases/download/v0.3.0/JJXiangqi-0.3.0-macos-arm64.dmg)
+- [Windows Setup 安装包](https://github.com/mqmq/jj-xiangqi-assistant/releases/download/v0.3.0/JJXiangqi-Setup-0.3.0.exe)
 - [使用说明 PDF](https://github.com/mqmq/jj-xiangqi-assistant/releases/download/v0.3.0/JJXiangqi-User-Guide-0.3.0.pdf)
 
 也可以在浏览器打开下载页：https://mqmq.github.io/q-toolbox/
