@@ -131,6 +131,7 @@ class RenamePage(ToolPage):
         self.tree.tag_configure("ok", foreground=SUCCESS)
         self.tree.tag_configure("same", foreground=MUTED)
         self.tree.tag_configure("error", foreground=DANGER, font=ui_font(10, True))
+        self.tree.tag_configure("odd", background="#fbf8f1")
         scroll = ttk.Scrollbar(tree_card, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=scroll.set)
         self.tree.pack(side="left", fill="both", expand=True)
@@ -211,12 +212,13 @@ class RenamePage(ToolPage):
         }
         for index, plan in enumerate(self.plans):
             tag = "ok" if plan.status == "ok" else ("same" if plan.status == "same" else "error")
+            tags = (tag, "odd") if index % 2 == 1 else (tag,)
             self.tree.insert(
                 "",
                 "end",
                 iid=f"row{index}",
                 values=(plan.old, plan.new, plan.message or labels[plan.status]),
-                tags=(tag,),
+                tags=tags,
             )
         change_count = sum(1 for plan in self.plans if plan.status == "ok")
         error_count = sum(1 for plan in self.plans if plan.status in {"duplicate", "invalid"})

@@ -116,9 +116,10 @@ def apply_style(root: tk.Tk) -> None:
         background="#ffffff",
         fieldbackground="#ffffff",
         foreground=INK,
-        rowheight=28,
+        rowheight=30,
         font=ui_font(10),
         bordercolor=BORDER,
+        borderwidth=0,
     )
     style.configure(
         "Treeview.Heading",
@@ -126,6 +127,15 @@ def apply_style(root: tk.Tk) -> None:
         foreground=INK,
         font=ui_font(10, True),
         relief="flat",
+        padding=(8, 6),
+    )
+    style.configure(
+        "Accent.Horizontal.TProgressbar",
+        background=ACCENT,
+        troughcolor="#e7e0d2",
+        bordercolor="#e7e0d2",
+        lightcolor=ACCENT,
+        darkcolor=ACCENT,
     )
     style.map("Treeview", background=[("selected", "#dbeafe")], foreground=[("selected", INK)])
     style.configure("TScrollbar", background="#ddd5c6", troughcolor=BG, arrowcolor=INK)

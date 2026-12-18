@@ -51,6 +51,7 @@ class ImageToolsPage(ToolPage):
         self.tree = ttk.Treeview(list_card, columns=("file",), show="headings", height=7)
         self.tree.heading("file", text="待处理图片")
         self.tree.column("file", anchor="w", width=700)
+        self.tree.tag_configure("odd", background="#fbf8f1")
         scroll = ttk.Scrollbar(list_card, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=scroll.set)
         self.tree.pack(side="left", fill="both", expand=True)
@@ -113,6 +114,13 @@ class ImageToolsPage(ToolPage):
             bottom, text="添加图片并设置参数后开始处理。", font=ui_font(9), bg=BG, fg=MUTED
         )
         self.status_label.pack(side="left", padx=(12, 0))
+        self.progress = ttk.Progressbar(
+            bottom,
+            mode="determinate",
+            length=160,
+            style="Accent.Horizontal.TProgressbar",
+        )
+        self.progress.pack(side="right")
 
     def add_files(self) -> None:
         selected = filedialog.askopenfilenames(
@@ -151,7 +159,8 @@ class ImageToolsPage(ToolPage):
     def _refresh_list(self) -> None:
         self.tree.delete(*self.tree.get_children())
         for index, path in enumerate(self.images):
-            self.tree.insert("", "end", iid=f"row{index}", values=(path,))
+            tags = ("odd",) if index % 2 == 1 else ()
+            self.tree.insert("", "end", iid=f"row{index}", values=(path,), tags=tags)
         self.count_label.configure(
             text=f"共 {len(self.images)} 张图片" if self.images else "未添加图片"
         )
@@ -183,6 +192,7 @@ class ImageToolsPage(ToolPage):
         fmt = FORMAT_LABELS.get(self.format_var.get(), "keep")
         watermark = self.watermark_var.get()
         self.start_button.configure(state="disabled")
+        self.progress.configure(maximum=len(self.images), value=0)
         self._last_output = Path(output)
         self._worker = threading.Thread(
             target=self._worker_run,
@@ -230,6 +240,7 @@ class ImageToolsPage(ToolPage):
                 item = self._queue.get_nowait()
                 if item[0] == "progress":
                     _, index, total, name = item
+                    self.progress.configure(maximum=total, value=index)
                     self.status_label.configure(text=f"处理中 {index}/{total} · {name}")
                 elif item[0] == "done":
                     _, ok_count, errors = item

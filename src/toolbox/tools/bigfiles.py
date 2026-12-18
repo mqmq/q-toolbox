@@ -52,6 +52,13 @@ class BigFilesPage(ToolPage):
         tk.Label(
             options, text="（按大小降序，最多显示 300 条）", font=ui_font(9), bg=BG, fg=MUTED
         ).pack(side="left", padx=(8, 0))
+        self.progress = ttk.Progressbar(
+            options,
+            mode="indeterminate",
+            length=160,
+            style="Accent.Horizontal.TProgressbar",
+        )
+        self.progress.pack(side="right")
 
         card = tk.Frame(self, bg="#ffffff", highlightbackground=BORDER, highlightthickness=1)
         card.pack(fill="both", expand=True)
@@ -68,6 +75,7 @@ class BigFilesPage(ToolPage):
         self.tree.configure(yscrollcommand=scroll.set)
         self.tree.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
+        self.tree.tag_configure("odd", background="#fbf8f1")
         self.tree.bind("<Double-1>", lambda _event: self.reveal_selected())
 
         bottom = tk.Frame(self, bg=BG)
@@ -107,6 +115,7 @@ class BigFilesPage(ToolPage):
         self.tree.delete(*self.tree.get_children())
         self.status_label.configure(text="扫描中…")
         self.stop_button.configure(state="normal")
+        self.progress.start(12)
         self._worker = threading.Thread(
             target=self._scan_worker,
             args=(folder, int(min_mb * 1024 * 1024)),
@@ -149,11 +158,13 @@ class BigFilesPage(ToolPage):
                     prefix = "已停止，" if cancelled else "扫描完成，"
                     self.status_label.configure(text=f"{prefix}找到 {len(results)} 个文件。")
                     self.stop_button.configure(state="disabled")
+                    self.progress.stop()
                     self._polling = False
                     return
                 elif kind == "error":
                     self.status_label.configure(text=f"扫描失败：{item[1]}")
                     self.stop_button.configure(state="disabled")
+                    self.progress.stop()
                     self._polling = False
                     return
         except queue.Empty:
@@ -165,11 +176,13 @@ class BigFilesPage(ToolPage):
         self.tree.delete(*self.tree.get_children())
         for index, info in enumerate(results):
             modified = time.strftime("%Y-%m-%d %H:%M", time.localtime(info.mtime))
+            tags = ("odd",) if index % 2 == 1 else ()
             self.tree.insert(
                 "",
                 "end",
                 iid=f"row{index}",
                 values=(human_size(info.size), modified, info.path),
+                tags=tags,
             )
 
     def stop_scan(self) -> None:

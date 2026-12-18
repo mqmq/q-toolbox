@@ -11,6 +11,7 @@ from .theme import (
     SIDEBAR_ACTIVE,
     SIDEBAR_HOVER,
     SIDEBAR_TEXT,
+    SUCCESS,
     apply_style,
     ui_font,
 )
@@ -21,6 +22,33 @@ from .tools.image_tools import ImageToolsPage
 from .tools.rename import RenamePage
 
 PAGE_CLASSES = [ClipboardPage, RenamePage, BigFilesPage, ImageToolsPage, DevToolsPage]
+NAV_ICONS = ["clipboard", "pencil", "search", "image", "code"]
+
+
+def draw_nav_icon(canvas: tk.Canvas, name: str, color: str, bg: str) -> None:
+    """在 22x22 画布上绘制简洁的线条图标。"""
+
+    canvas.delete("all")
+    if name == "clipboard":
+        canvas.create_rectangle(5, 4, 17, 19, outline=color, width=2)
+        canvas.create_rectangle(8, 2, 14, 6, fill=bg, outline=color, width=2)
+        canvas.create_line(8, 10, 14, 10, fill=color, width=2)
+        canvas.create_line(8, 13, 12, 13, fill=color, width=2)
+    elif name == "pencil":
+        canvas.create_polygon(13, 4, 18, 9, 9, 18, 4, 19, 5, 14, fill="", outline=color, width=2)
+        canvas.create_line(12, 6, 16, 10, fill=color, width=2)
+    elif name == "search":
+        canvas.create_oval(4, 4, 14, 14, outline=color, width=2)
+        canvas.create_line(13, 13, 19, 19, fill=color, width=2)
+    elif name == "image":
+        canvas.create_rectangle(3, 4, 19, 18, outline=color, width=2)
+        canvas.create_oval(7, 7, 10, 10, outline=color, width=2)
+        canvas.create_line(4, 16, 9, 11, fill=color, width=2)
+        canvas.create_line(9, 11, 12, 14, fill=color, width=2)
+        canvas.create_line(12, 14, 15, 10, fill=color, width=2)
+        canvas.create_line(15, 10, 19, 15, fill=color, width=2)
+    elif name == "code":
+        canvas.create_text(11, 11, text="<>", font=("Menlo", 12, "bold"), fill=color)
 
 
 class ToolBoxApp:
@@ -34,7 +62,7 @@ class ToolBoxApp:
         self._load_icon()
         self.pages: dict[int, object] = {}
         self.current_index = -1
-        self.nav_labels: list[tk.Label] = []
+        self.nav_items: list[dict] = []
         self._build_sidebar()
         self._build_main()
         self.select(0)
@@ -73,23 +101,48 @@ class ToolBoxApp:
             anchor="w"
         )
 
+        tk.Label(
+            sidebar,
+            text="工具",
+            font=ui_font(9, True),
+            bg=SIDEBAR,
+            fg="#64748b",
+            anchor="w",
+        ).pack(fill="x", padx=26, pady=(0, 6))
+
         for index, page_class in enumerate(PAGE_CLASSES):
+            row = tk.Frame(sidebar, bg=SIDEBAR, cursor="hand2")
+            row.pack(fill="x", padx=8, pady=2)
+            indicator = tk.Frame(row, bg=SIDEBAR, width=3)
+            indicator.pack(side="left", fill="y")
+            indicator.pack_propagate(False)
+            icon = tk.Canvas(
+                row,
+                width=22,
+                height=22,
+                bg=SIDEBAR,
+                highlightthickness=0,
+                cursor="hand2",
+            )
+            icon.pack(side="left", padx=(12, 8), pady=10)
             label = tk.Label(
-                sidebar,
+                row,
                 text=page_class.name,
                 anchor="w",
                 font=ui_font(11),
                 bg=SIDEBAR,
                 fg=SIDEBAR_TEXT,
                 cursor="hand2",
-                padx=22,
-                pady=11,
+                pady=10,
             )
-            label.pack(fill="x", padx=8, pady=2)
-            label.bind("<Button-1>", lambda _e, i=index: self.select(i))
-            label.bind("<Enter>", lambda _e, b=label, i=index: self._hover_nav(b, i, True))
-            label.bind("<Leave>", lambda _e, b=label, i=index: self._hover_nav(b, i, False))
-            self.nav_labels.append(label)
+            label.pack(side="left", fill="x", expand=True)
+            for widget in (row, icon, label):
+                widget.bind("<Button-1>", lambda _e, i=index: self.select(i))
+                widget.bind("<Enter>", lambda _e, i=index: self._hover_nav(i, True))
+                widget.bind("<Leave>", lambda _e, i=index: self._hover_nav(i, False))
+            item = {"row": row, "indicator": indicator, "icon": icon, "label": label}
+            self.nav_items.append(item)
+            self._apply_nav_style(index, hover=False)
 
         footer = tk.Frame(sidebar, bg=SIDEBAR)
         footer.pack(side="bottom", fill="x", padx=18, pady=16)
@@ -103,26 +156,51 @@ class ToolBoxApp:
             anchor="w",
         ).pack(anchor="w")
 
-    def _hover_nav(self, widget: tk.Label, index: int, entering: bool) -> None:
+    def _apply_nav_style(self, index: int, *, hover: bool = False) -> None:
+        item = self.nav_items[index]
+        if index == self.current_index:
+            bg, fg, icon_color, indicator_color = SIDEBAR_ACTIVE, GOLD, GOLD, GOLD
+            font = ui_font(11, True)
+        elif hover:
+            bg, fg, icon_color, indicator_color = SIDEBAR_HOVER, "#ffffff", "#ffffff", SIDEBAR_HOVER
+            font = ui_font(11)
+        else:
+            bg, fg, icon_color, indicator_color = SIDEBAR, SIDEBAR_TEXT, SIDEBAR_TEXT, SIDEBAR
+            font = ui_font(11)
+        item["row"].configure(bg=bg)
+        item["indicator"].configure(bg=indicator_color)
+        item["icon"].configure(bg=bg)
+        item["label"].configure(bg=bg, fg=fg, font=font)
+        draw_nav_icon(item["icon"], NAV_ICONS[index], icon_color, bg)
+
+    def _hover_nav(self, index: int, entering: bool) -> None:
         if index == self.current_index:
             return
-        widget.configure(
-            bg=SIDEBAR_HOVER if entering else SIDEBAR, fg="#ffffff" if entering else SIDEBAR_TEXT
-        )
+        self._apply_nav_style(index, hover=entering)
 
     def _build_main(self) -> None:
         main = tk.Frame(self.root, bg=BG)
         main.pack(side="left", fill="both", expand=True)
         header = tk.Frame(main, bg=BG)
         header.pack(fill="x", padx=24, pady=(20, 6))
+        titles = tk.Frame(header, bg=BG)
+        titles.pack(side="left", fill="x", expand=True)
         self.title_label = tk.Label(
-            header, text="", font=ui_font(19, True), bg=BG, fg="#1f2937", anchor="w"
+            titles, text="", font=ui_font(19, True), bg=BG, fg="#1f2937", anchor="w"
         )
         self.title_label.pack(anchor="w")
         self.subtitle_label = tk.Label(
-            header, text="", font=ui_font(10), bg=BG, fg="#6b7280", anchor="w"
+            titles, text="", font=ui_font(10), bg=BG, fg="#6b7280", anchor="w"
         )
         self.subtitle_label.pack(anchor="w", pady=(2, 0))
+        tk.Label(
+            header,
+            text="● 本地离线 · 数据不上传",
+            font=ui_font(9),
+            bg=BG,
+            fg=SUCCESS,
+            anchor="e",
+        ).pack(side="right", anchor="n", pady=(6, 0))
         separator = tk.Frame(main, bg="#ddd5c6", height=1)
         separator.pack(fill="x", padx=24, pady=(10, 0))
         self.content = tk.Frame(main, bg=BG)
@@ -152,11 +230,8 @@ class ToolBoxApp:
         page_class = PAGE_CLASSES[index]
         self.title_label.configure(text=page_class.name)
         self.subtitle_label.configure(text=getattr(page_class, "description", ""))
-        for i, label in enumerate(self.nav_labels):
-            if i == index:
-                label.configure(bg=SIDEBAR_ACTIVE, fg=GOLD, font=ui_font(11, True))
-            else:
-                label.configure(bg=SIDEBAR, fg=SIDEBAR_TEXT, font=ui_font(11))
+        for i in range(len(self.nav_items)):
+            self._apply_nav_style(i, hover=False)
 
     def close(self) -> None:
         for page in self.pages.values():

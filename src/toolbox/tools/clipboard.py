@@ -67,11 +67,20 @@ class ClipboardPage(ToolPage):
         self.tree.column("time", width=150, anchor="center", stretch=False)
         self.tree.column("text", width=700, anchor="w")
         self.tree.tag_configure("pinned", foreground="#b45309", font=ui_font(10, True))
+        self.tree.tag_configure("odd", background="#fbf8f1")
         scroll = ttk.Scrollbar(card, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=scroll.set)
         self.tree.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
         self.tree.bind("<Double-1>", lambda _event: self.copy_selected())
+        self.empty_label = tk.Label(
+            card,
+            text="",
+            font=ui_font(11),
+            bg="#ffffff",
+            fg="#9ca3af",
+            justify="center",
+        )
 
         self.status_label = tk.Label(
             self, text="", font=ui_font(9), bg="#f3f0e8", fg=MUTED, anchor="w"
@@ -119,12 +128,18 @@ class ClipboardPage(ToolPage):
                 preview = preview[:157] + "…"
             timestamp = time.strftime("%m-%d %H:%M:%S", time.localtime(entry.time))
             iid = f"row{row}"
+            if entry.pinned:
+                tags: tuple[str, ...] = ("pinned",)
+            elif row % 2 == 1:
+                tags = ("odd",)
+            else:
+                tags = ()
             self.tree.insert(
                 "",
                 "end",
                 iid=iid,
                 values=("★" if entry.pinned else "", timestamp, preview),
-                tags=("pinned",) if entry.pinned else (),
+                tags=tags,
             )
             self._row_map.append(store_index)
         if selected is not None:
@@ -132,6 +147,15 @@ class ClipboardPage(ToolPage):
                 if store_index == selected:
                     self.tree.selection_set(f"row{row}")
                     break
+        if not self._visible:
+            if self.search_var.get().strip():
+                message = "没有匹配的记录"
+            else:
+                message = "暂无剪贴板记录\n复制一段文本后会自动出现在这里"
+            self.empty_label.configure(text=message)
+            self.empty_label.place(relx=0.5, rely=0.45, anchor="center")
+        else:
+            self.empty_label.place_forget()
         pinned = sum(1 for entry in self.store.entries if entry.pinned)
         self.status_label.configure(
             text=(
